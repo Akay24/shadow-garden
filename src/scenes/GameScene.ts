@@ -14,13 +14,14 @@ export class GameScene extends Phaser.Scene {
   private level = 1; private score = 0;
   constructor() { super(SCENES.GAME); }
   public create(): void {
+    this.cameras.main.setBackgroundColor(PALETTE.bgDeep);
     addAmbientBackdrop(this, PALETTE.accent, 14);
     this.input.on('pointerdown', (p: Phaser.Input.Pointer) => { if (this.state === 'PLAYING') burstFX(this, p.x, p.y, PALETTE.accent, 12); });
     this.state = 'PLAYING'; this.level = 1; this.score = 0;
     this.gfx = this.add.graphics();
     this.hudText = this.add.text(20, 18, '', { fontFamily: GAME_CONSTANTS.MONO_FAMILY, fontSize: '14px', fontStyle: 'bold', color: PALETTE.accentCss }).setResolution(getTextResolution()).setDepth(5);
     const pBtn = this.add.text(this.scale.width - 22, 22, '⏸', { fontSize: '22px', color: '#f8fafc' }).setOrigin(1, 0).setInteractive({ useHandCursor: true }).setDepth(5);
-    pBtn.on('pointerdown', (p: Phaser.Input.Pointer) => { p.event.stopPropagation(); this.pauseGame(); });
+    pBtn.on('pointerdown', (_p: Phaser.Input.Pointer, _x: number, _y: number, e: Phaser.Types.Input.EventData) => { e.stopPropagation(); this.pauseGame(); });
     this.loadLevel();
     this.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
       if (this.state !== 'PLAYING' || (p.x > this.scale.width - 70 && p.y < 70)) return;
@@ -59,8 +60,8 @@ export class GameScene extends Phaser.Scene {
   public pauseGame(): void { if (this.state !== 'PLAYING') return; this.state = 'PAUSED'; this.scene.pause(); this.scene.launch(SCENES.PAUSE); this.expose(); }
   public resumeFromPause(): void { if (this.state !== 'PAUSED') return; this.state = 'PLAYING'; this.scene.resume(); this.expose(); }
   private render(): void {
-    const { width, height } = this.scale; const { cell, gx, gy } = this.gridOrigin();
-    const g = this.gfx; g.clear(); g.fillStyle(PALETTE.bgDeep, 1).fillRect(0, 0, width, height);
+    const { cell, gx, gy } = this.gridOrigin();
+    const g = this.gfx; g.clear(); 
     for (let r = 0; r < this.size; r++) for (let c = 0; c < this.size; c++) {
       const x = gx + c * cell; const y = gy + r * cell;
       const needShade = this.target[r][c] === 1; const hasWall = this.walls[r][c];
